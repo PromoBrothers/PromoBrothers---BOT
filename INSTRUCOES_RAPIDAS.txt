@@ -1,0 +1,173 @@
+================================================================================
+  BOT TELEGRAM - SISTEMA DE APROVAÇÃO DE MENSAGENS CLONADAS
+================================================================================
+
+📱 CONFIGURAÇÃO RÁPIDA (5 MINUTOS)
+================================================================================
+
+1. CRIAR BOT NO TELEGRAM
+   • Abra o Telegram
+   • Procure: @BotFather
+   • Envie: /newbot
+   • Siga as instruções
+   • COPIE O TOKEN que ele fornece
+
+2. OBTER SEU ID
+   • Procure: @userinfobot
+   • Envie: /start
+   • COPIE SEU ID
+
+3. CONFIGURAR .env
+   Edite o arquivo .env e adicione:
+
+   TELEGRAM_BOT_TOKEN=cole-o-token-do-botfather-aqui
+   TELEGRAM_ADMIN_IDS=cole-seu-id-aqui
+   FLASK_API_TOKEN=gere-um-token-seguro
+
+   Para gerar token seguro, execute:
+   python -c "import secrets; print(secrets.token_urlsafe(32))"
+
+4. CRIAR TABELA NO SUPABASE
+   • Acesse seu Supabase
+   • Vá em SQL Editor
+   • Cole o conteúdo de: supabase_telegram_setup.sql
+   • Execute
+
+5. INSTALAR DEPENDÊNCIAS
+   pip install -r requirements.txt
+
+6. INICIAR O SISTEMA
+   Windows: Clique duas vezes em START_ALL.bat
+   Linux/Mac: python run.py & python run_telegram_bot.py &
+
+================================================================================
+🎯 COMO USAR
+================================================================================
+
+NO TELEGRAM, ENVIE:
+
+/start      - Iniciar o bot
+/pendentes  - Ver mensagens aguardando aprovação
+/fila       - Ver fila de envio
+/grupos     - Listar grupos ativos
+/stats      - Estatísticas
+
+QUANDO RECEBER UMA MENSAGEM:
+
+Você verá 4 botões:
+
+[✏️ Editar]          - Editar título/descrição/preço
+[✅ Aprovar Manual]  - Aplica afiliados + envia para grupos fixos (fila 5min)
+[🚀 Enviar Agora]    - Escolhe grupo + envia imediatamente
+[🗑️ Excluir]         - Remove a mensagem
+
+================================================================================
+🔗 INTEGRAÇÃO COM WHATSAPP MONITOR
+================================================================================
+
+No WhatsApp Monitor, configure o webhook:
+
+URL: http://localhost:5000/telegram/notify-clone
+Method: POST
+Headers:
+  Content-Type: application/json
+  Authorization: Bearer SEU-FLASK-API-TOKEN
+
+Body exemplo:
+{
+  "mensagem": "Texto da mensagem",
+  "imagem_url": "URL da imagem",
+  "grupo_origem": "5511999999999@g.us",
+  "grupo_origem_nome": "Nome do Grupo",
+  "titulo": "Título do produto",
+  "preco_atual": 99.90,
+  "link_produto": "https://..."
+}
+
+Consulte: INTEGRACAO_WHATSAPP_MONITOR.md para código completo
+
+================================================================================
+✨ FUNCIONALIDADES
+================================================================================
+
+✅ Aprovação via Telegram
+✅ Aplicação AUTOMÁTICA de links de afiliado
+✅ Suporte: Mercado Livre, Amazon, Shopee, Magazine Luiza, Americanas
+✅ Fila inteligente (5 min entre mensagens)
+✅ Seleção de grupo para envio
+✅ Edição de mensagens
+✅ Estatísticas em tempo real
+
+================================================================================
+🧪 TESTAR A INTEGRAÇÃO
+================================================================================
+
+python test_telegram_integration.py
+
+Isso enviará uma mensagem de teste para o bot.
+Verifique seu Telegram para ver a notificação.
+
+================================================================================
+🐛 PROBLEMAS COMUNS
+================================================================================
+
+PROBLEMA: Bot não inicia
+SOLUÇÃO: Verifique se TELEGRAM_BOT_TOKEN está configurado no .env
+
+PROBLEMA: "Acesso negado" no bot
+SOLUÇÃO: Adicione seu ID em TELEGRAM_ADMIN_IDS no .env
+
+PROBLEMA: Mensagens não chegam no Telegram
+SOLUÇÃO:
+  1. Verifique se o bot está rodando
+  2. Verifique se o Flask está rodando (porta 5000)
+  3. Verifique se a tabela foi criada no Supabase
+  4. Verifique os logs
+
+PROBLEMA: Webhook retorna 401
+SOLUÇÃO: Verifique se o FLASK_API_TOKEN está correto no WhatsApp Monitor
+
+================================================================================
+📁 ARQUIVOS IMPORTANTES
+================================================================================
+
+README_TELEGRAM.md              - README principal
+GUIA_RAPIDO_TELEGRAM.md         - Guia passo a passo
+CONFIGURAR_TELEGRAM_BOT.md      - Configuração detalhada
+INTEGRACAO_WHATSAPP_MONITOR.md  - Como integrar com WhatsApp
+RESUMO_IMPLEMENTACAO.md         - Resumo técnico da implementação
+supabase_telegram_setup.sql     - SQL para criar tabelas
+
+app/telegram_bot.py             - Código principal do bot
+app/database.py                 - Funções de banco de dados
+app/routes.py                   - Endpoints da API
+
+run_telegram_bot.py             - Script para iniciar o bot
+test_telegram_integration.py    - Script de teste
+
+START_TELEGRAM_BOT.bat          - Atalho Windows (só bot)
+START_ALL.bat                   - Atalho Windows (Flask + Bot)
+
+================================================================================
+📊 ESTRUTURA DO SISTEMA
+================================================================================
+
+WhatsApp Monitor → Webhook → Flask API → Supabase → Bot Telegram → Usuário
+                                                         ↓
+                                                  Aprovação Manual
+                                                         ↓
+                                                 Links de Afiliado
+                                                         ↓
+                                                Envio para Grupos
+
+================================================================================
+🎉 PRONTO PARA USAR!
+================================================================================
+
+Documentação completa disponível em:
+- README_TELEGRAM.md (visão geral)
+- CONFIGURAR_TELEGRAM_BOT.md (configuração detalhada)
+
+Dúvidas? Verifique os arquivos de documentação acima.
+
+================================================================================

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aprovação de Mensagens - Promo Brothers</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .mensagem-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s;
+        }
+
+        .mensagem-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .mensagem-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 16px;
+        }
+
+        .mensagem-titulo {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            flex: 1;
+        }
+
+        .mensagem-origem {
+            background: #f0f0f0;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: #666;
+            margin-left: 12px;
+        }
+
+        .mensagem-imagem {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+            border-radius: 8px;
+            margin-bottom: 16px;
+        }
+
+        .mensagem-descricao {
+            color: #555;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .mensagem-preco {
+            font-size: 24px;
+            font-weight: bold;
+            color: #10b981;
+            margin-bottom: 8px;
+        }
+
+        .mensagem-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .mensagem-link:hover {
+            text-decoration: underline;
+        }
+
+        .mensagem-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-aprovar {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-aprovar:hover {
+            background: #059669;
+        }
+
+        .btn-excluir {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-excluir:hover {
+            background: #dc2626;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: white;
+            font-size: 18px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 Promo Brothers - Aprovação</h1>
+            <p>Gerencie mensagens clonadas do WhatsApp</p>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="number" id="stat-pendentes">-</div>
+                    <div class="label">Pendentes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="number" id="stat-aprovadas">-</div>
+                    <div class="label">Aprovadas</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mensagens-container">
+            <div class="loading">
+                <div class="spinner"></div>
+                <div>Carregando mensagens...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let pendentes = [];
+
+        async function carregarMensagens() {
+            try {
+                const response = await fetch('/telegram/api/mensagens-pendentes');
+                const data = await response.json();
+
+                if (data.success) {
+                    pendentes = data.mensagens || [];
+                    renderizarMensagens();
+                    atualizarStats();
+                }
+            } catch (error) {
+                console.error('Erro ao carregar mensagens:', error);
+                document.getElementById('mensagens-container').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">❌</div>
+                        <div>Erro ao carregar mensagens</div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderizarMensagens() {
+            const container = document.getElementById('mensagens-container');
+
+            if (pendentes.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">✅</div>
+                        <div>Não há mensagens pendentes!</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = pendentes.map(msg => `
+                <div class="mensagem-card" id="msg-${msg.id}">
+                    <div class="mensagem-header">
+                        <div class="mensagem-titulo">${msg.titulo || 'Sem título'}</div>
+                        <div class="mensagem-origem">📱 ${msg.grupo_origem_nome || 'Desconhecido'}</div>
+                    </div>
+
+                    ${msg.imagem_url ? `<img src="${msg.imagem_url}" class="mensagem-imagem" alt="Produto">` : ''}
+
+                    ${msg.descricao ? `<div class="mensagem-descricao">${msg.descricao}</div>` : ''}
+
+                    ${msg.preco_atual ? `<div class="mensagem-preco">💰 R$ ${msg.preco_atual.toFixed(2)}</div>` : ''}
+
+                    ${msg.link_produto ? `<a href="${msg.link_produto}" target="_blank" class="mensagem-link">🔗 ${msg.link_produto}</a>` : ''}
+
+                    <div class="mensagem-footer">
+                        <button class="btn btn-aprovar" onclick="aprovarMensagem(${msg.id})">
+                            ✅ Aprovar
+                        </button>
+                        <button class="btn btn-excluir" onclick="excluirMensagem(${msg.id})">
+                            🗑️ Excluir
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function aprovarMensagem(id) {
+            if (!confirm('Aprovar esta mensagem?')) return;
+
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div> Aprovando...';
+
+            try {
+                const response = await fetch(`/telegram/api/aprovar-mensagem/${id}`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById(`msg-${id}`).remove();
+                    pendentes = pendentes.filter(m => m.id !== id);
+                    if (pendentes.length === 0) {
+                        renderizarMensagens();
+                    }
+                    atualizarStats();
+                } else {
+                    alert('Erro ao aprovar: ' + (data.error || 'Erro desconhecido'));
+                    btn.disabled = false;
+                    btn.innerHTML = '✅ Aprovar';
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao aprovar mensagem');
+                btn.disabled = false;
+                btn.innerHTML = '✅ Aprovar';
+            }
+        }
+
+        async function excluirMensagem(id) {
+            if (!confirm('Excluir esta mensagem?')) return;
+
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<div class="spinner"></div> Excluindo...';
+
+            try {
+                const response = await fetch(`/telegram/api/excluir-mensagem/${id}`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById(`msg-${id}`).remove();
+                    pendentes = pendentes.filter(m => m.id !== id);
+                    if (pendentes.length === 0) {
+                        renderizarMensagens();
+                    }
+                    atualizarStats();
+                } else {
+                    alert('Erro ao excluir: ' + (data.error || 'Erro desconhecido'));
+                    btn.disabled = false;
+                    btn.innerHTML = '🗑️ Excluir';
+                }
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Erro ao excluir mensagem');
+                btn.disabled = false;
+                btn.innerHTML = '🗑️ Excluir';
+            }
+        }
+
+        async function atualizarStats() {
+            try {
+                const response = await fetch('/telegram/stats');
+                const data = await response.json();
+
+                if (data.success) {
+                    document.getElementById('stat-pendentes').textContent = data.pendentes_aprovacao || 0;
+                    // Você pode adicionar contagem de aprovadas se tiver no backend
+                }
+            } catch (error) {
+                console.error('Erro ao atualizar stats:', error);
+            }
+        }
+
+        // Carregar mensagens ao iniciar
+        carregarMensagens();
+
+        // Recarregar a cada 30 segundos
+        setInterval(carregarMensagens, 30000);
+    </script>
+</body>
+</html>
